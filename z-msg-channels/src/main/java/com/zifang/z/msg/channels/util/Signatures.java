@@ -205,20 +205,16 @@ public final class Signatures {
 
     /** HexLowercase(SHA256(text))，UTF-8 字节。 */
     public static String sha256Hex(String text) {
-        try {
-            return hex(MessageDigest.getInstance("SHA-256")
-                    .digest(text.getBytes(StandardCharsets.UTF_8)));
-        } catch (Exception e) {
-            throw new IllegalStateException("SHA-256 不可用", e);
-        }
+        // 收编到 z-util（SHA-256 / UTF-8 / 小写 hex，与原实现逐字节一致）；
+        // null 行为保持原样（NPE），故显式 requireNonNull。
+        java.util.Objects.requireNonNull(text, "text");
+        return com.zifang.util.core.encrypt.ShaUtils.sha256(text);
     }
 
     private static String hex(byte[] raw) {
-        StringBuilder sb = new StringBuilder(raw.length * 2);
-        for (byte b : raw) {
-            sb.append(Character.forDigit((b >> 4) & 0xF, 16)).append(Character.forDigit(b & 0xF, 16));
-        }
-        return sb.toString();
+        // 收编到 z-util（同为小写 hex）；null 行为保持原样（NPE）。
+        java.util.Objects.requireNonNull(raw, "raw");
+        return com.zifang.util.core.lang.primitive.Bytes.toHex(raw);
     }
 
     /** 规范要求的 header 值折叠：去首尾空白、内部连续空白压成一个空格。 */

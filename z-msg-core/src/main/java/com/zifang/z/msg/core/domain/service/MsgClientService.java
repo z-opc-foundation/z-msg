@@ -222,17 +222,10 @@ public class MsgClientService {
     }
 
     static String sha256(String text) {
-        try {
-            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
-            byte[] digest = md.digest(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            StringBuilder sb = new StringBuilder(digest.length * 2);
-            for (byte b : digest) {
-                sb.append(String.format("%02x", b));
-            }
-            return sb.toString();
-        } catch (java.security.NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 不可用", e);
-        }
+        // 收编到 z-util（SHA-256 / UTF-8 / 小写 hex，与原实现逐字节一致）；
+        // null 行为保持原样（NPE），故显式 requireNonNull。
+        java.util.Objects.requireNonNull(text, "text");
+        return com.zifang.util.core.encrypt.ShaUtils.sha256(text);
     }
 
     private static String trimToNull(String s) {
