@@ -103,6 +103,15 @@ z-msg/
 **对外 HTTP 边界：** REST 面在 `/api/msg/*` 与 `/api/msg/im/*`（`z-msg-web` + `z-msg-im`），
 WebSocket 端点在 `/api/msg/ws`（`z-msg-ws`）。库本身不固定端口，端口与 context-path 随宿主应用。
 
+**同 JVM 业务模块埋入站内信（2026-12-15 站内信触达收口口径）：** 宿主带 `z-msg-web` 时，
+`DefaultMessageGateway`（`z-msg-core` `@Component`，被 `MsgAutoConfiguration` 的组件扫描注册）
+就是业务侧唯一入口——注入 `ObjectProvider<MessageGateway>` **主动判可用**：
+`getIfAvailable() == null` ⇒ 宿主没开 z-msg，调用点整段跳过（不报错、不发），这就是
+「逻辑上都可以埋入、client 侧自判可用性」的实现口径；可用时
+`send(Message.builder().channel("in_app").receiver(<userId>).subject(..).content(..).linkUrl(..).build())`。
+落库后若宿主还带了 `z-msg-ws`（且配了 `z-msg.realtime.ticket-secret`），在线用户当场收红点帧；
+前端红点入口用 `@yuku123/z-msg-component` 的 `MsgBell`（同样可用性自判，404 自隐）。
+
 **演示宿主端口：** `z-msg-example` 监听 **`18099`**（`z-msg-example/src/main/resources/application.yml`），
 可直接开两个浏览器标签页当两个用户进聊天室。
 

@@ -1,7 +1,7 @@
 {
   "name": "@yuku123/z-msg-component",
-  "version": "0.1.4",
-  "description": "z-msg 可复用前端组件：消息中心（模板/投递；lead 005 §9）",
+  "version": "0.1.5",
+  "description": "z-msg 可复用前端组件：消息中心（模板/投递）+ 站内信红点铃铛 MsgBell",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
