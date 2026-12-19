@@ -10,6 +10,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.util.Map;
+import com.zifang.util.core.lang.StringUtil;
 
 /**
  * provider 公共层：配置取用、超时/重试执行、消息文本组装、供应商 JSON 错误码翻译。
@@ -176,7 +177,7 @@ public abstract class AbstractHttpChannelSender implements ChannelSender {
     }
 
     protected static String trimToNull(String s) {
-        return s == null || s.trim().isEmpty() ? null : s.trim();
+        return StringUtil.trimToNull(s);
     }
 
     protected static String abbreviate(String s) {

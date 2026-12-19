@@ -186,10 +186,6 @@ public class MsgDirectSender {
     }
 
     private static String trimToNull(String s) {
-        if (s == null) {
-            return null;
-        }
-        String t = s.trim();
-        return t.isEmpty() ? null : t;
+        return StringUtil.trimToNull(s);
     }
 }

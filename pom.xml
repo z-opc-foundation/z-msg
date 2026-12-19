@@ -136,17 +136,17 @@
             <dependency>
                 <groupId>io.github.yuku123</groupId>
                 <artifactId>z-util-core</artifactId>
-                <version>1.2.2</version>
+                <version>1.2.15</version>
             </dependency>
             <dependency>
                 <groupId>io.github.yuku123</groupId>
                 <artifactId>z-util-parser-json</artifactId>
-                <version>1.2.2</version>
+                <version>1.2.15</version>
             </dependency>
             <dependency>
                 <groupId>io.github.yuku123</groupId>
                 <artifactId>z-util-dsl-kernel</artifactId>
-                <version>1.2.2</version>
+                <version>1.2.15</version>
             </dependency>
             <!-- 自家 8 个 reactor 坐标钉 ${project.version}（z-boot README「消费模型」步骤 4）。
                  这一格不是装饰：继承来的 DM 会改写**传递依赖**的版本，而 fleet 里 z-msg 那一格

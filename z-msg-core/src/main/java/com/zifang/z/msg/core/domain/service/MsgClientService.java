@@ -11,6 +11,7 @@ import java.security.SecureRandom;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import com.zifang.util.core.lang.StringUtil;
 
 /**
  * 客户端凭据服务：对外调用方（别的模块、脚本、外部系统）用 app + AK 调消息服务。
@@ -229,11 +230,7 @@ public class MsgClientService {
     }
 
     private static String trimToNull(String s) {
-        if (s == null) {
-            return null;
-        }
-        String t = s.trim();
-        return t.isEmpty() ? null : t;
+        return StringUtil.trimToNull(s);
     }
 
     /**
