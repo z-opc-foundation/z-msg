@@ -18,6 +18,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import com.zifang.util.core.lang.NumberUtil;
+import com.zifang.util.core.lang.StringUtil;
 
 /**
  * 客户端凭据管理 API（对外调用方的 app + AK）
@@ -151,35 +153,22 @@ public class MsgClientController {
     }
 
     private static String str(Object v) {
-        return v == null ? null : String.valueOf(v);
+        return StringUtil.toString(v);
     }
 
     private static Integer num(Object v) {
-        if (v == null) {
-            return null;
-        }
-        if (v instanceof Number) {
-            return ((Number) v).intValue();
-        }
-        try {
-            return Integer.valueOf(String.valueOf(v).trim());
-        } catch (NumberFormatException e) {
-            return null;
-        }
+        return NumberUtil.toIntOrNull(v);
     }
 
     private static Long longNum(Object v) {
         if (v == null) {
             throw new IllegalArgumentException("id 不能为空");
         }
-        if (v instanceof Number) {
-            return ((Number) v).longValue();
-        }
-        try {
-            return Long.valueOf(String.valueOf(v).trim());
-        } catch (NumberFormatException e) {
+        Long parsed = NumberUtil.toLongOrNull(v);
+        if (parsed == null) {
             throw new IllegalArgumentException("id 不是数字：" + v);
         }
+        return parsed;
     }
 }
 

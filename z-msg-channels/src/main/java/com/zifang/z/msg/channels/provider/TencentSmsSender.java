@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Supplier;
+import com.zifang.util.core.lang.StringUtil;
 
 /**
  * 腾讯云短信（{@code sms.tencentcloudapi.com}，SendSms / API 2021-01-11，TC3-HMAC-SHA256 签名）。
@@ -254,7 +255,7 @@ public class TencentSmsSender extends AbstractHttpChannelSender {
     }
 
     private static String str(Object o) {
-        return o == null ? null : String.valueOf(o);
+        return StringUtil.toString(o);
     }
 
     /** 回包里缺 Code 时，错误码别拼成 "..._null"。 */

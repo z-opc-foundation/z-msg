@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import com.zifang.util.core.lang.StringUtil;
 
 /**
  * z-msg-ws 的帧处理：一条连接同时承载站内信红点、聊天室帧和业务自定义事件。
@@ -431,7 +432,7 @@ public class MsgWebSocketHandler extends TextWebSocketHandler {
     }
 
     private static String str(Object v) {
-        return v == null ? null : String.valueOf(v);
+        return StringUtil.toString(v);
     }
 
     private static void closeQuietly(WebSocketSession raw, CloseStatus status) {

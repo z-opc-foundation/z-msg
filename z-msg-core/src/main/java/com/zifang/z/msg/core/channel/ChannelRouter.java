@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import com.zifang.util.core.lang.StringUtil;
 
 /**
  * 渠道路由器：一个业务事件 → 一条（或一组）通道投递
@@ -757,7 +758,7 @@ public class ChannelRouter {
     }
 
     private static boolean notBlank(String s) {
-        return s != null && !s.trim().isEmpty();
+        return StringUtil.isNotBlank(s);
     }
 
     private static String truncate(String s, int max) {
