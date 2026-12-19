@@ -1,5 +1,6 @@
 package com.zifang.z.msg.web.api;
 
+import com.zifang.util.core.lang.StringUtil;
 import com.zifang.util.core.meta.Result;
 import com.zifang.z.msg.api.Channels;
 import com.zifang.z.msg.api.Message;
@@ -181,7 +182,7 @@ public class MsgDirectSender {
     }
 
     private static boolean isBlank(String s) {
-        return s == null || s.trim().isEmpty();
+        return StringUtil.isBlank(s);
     }
 
     private static String trimToNull(String s) {
