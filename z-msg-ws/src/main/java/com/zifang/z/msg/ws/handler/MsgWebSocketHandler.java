@@ -169,7 +169,7 @@ public class MsgWebSocketHandler extends TextWebSocketHandler {
             return;
         }
         String op = String.valueOf(frame.get("op"));
-        String clientMsgId = str(frame.get("clientMsgId"));
+        String clientMsgId = StringUtil.toString(frame.get("clientMsgId"));
 
         if (RealtimeMessage.OP_PING.equals(op)) {
             RealtimeMessage pong = RealtimeMessage.frame(RealtimeMessage.OP_PONG);
@@ -237,7 +237,7 @@ public class MsgWebSocketHandler extends TextWebSocketHandler {
             return;
         }
         if (RealtimeMessage.OP_PUBLISH.equals(op)) {
-            String topic = str(frame.get("topic"));
+            String topic = StringUtil.toString(frame.get("topic"));
             // 写侧默认拒绝：要放行必须由某个 TopicAuthorizationPolicy 明确表态，
             // 否则任意连接都能往别人的 room: / user: 里塞帧
             if (!authorizer.canPublish(userId, topic)) {
@@ -249,7 +249,7 @@ public class MsgWebSocketHandler extends TextWebSocketHandler {
                 return;
             }
             Object payload = frame.get("payload");
-            String kind = str(frame.get("kind"));
+            String kind = StringUtil.toString(frame.get("kind"));
             int hit = publisher.publish(topic, kind == null ? RealtimeMessage.KIND_CHAT : kind, payload);
             Map<String, Object> info = new java.util.LinkedHashMap<String, Object>();
             info.put("topic", topic);
@@ -263,7 +263,7 @@ public class MsgWebSocketHandler extends TextWebSocketHandler {
             return;
         }
         if (RealtimeMessage.OP_AUTH.equals(op)) {
-            handleAuth(session, str(frame.get("token")), clientMsgId);
+            handleAuth(session, StringUtil.toString(frame.get("token")), clientMsgId);
             return;
         }
         RealtimeMessage unsupported = RealtimeMessage.error(ERR_UNSUPPORTED, "未知 op: " + op);
@@ -431,9 +431,6 @@ public class MsgWebSocketHandler extends TextWebSocketHandler {
         return v == null ? null : String.valueOf(v);
     }
 
-    private static String str(Object v) {
-        return StringUtil.toString(v);
-    }
 
     private static void closeQuietly(WebSocketSession raw, CloseStatus status) {
         try {

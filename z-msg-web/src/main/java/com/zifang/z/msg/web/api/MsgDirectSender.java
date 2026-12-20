@@ -123,13 +123,13 @@ public class MsgDirectSender {
         // 2. 一行透传：请求体直填成 Message，其余交给 MessageGateway 既有管道
         Message message = Message.builder()
                 .channel(channel)
-                .receiver(trimToNull(req.getReceiver()))
+                .receiver(StringUtil.trimToNull(req.getReceiver()))
                 .userId(req.getUserId())
-                .subject(trimToNull(req.getSubject()))
+                .subject(StringUtil.trimToNull(req.getSubject()))
                 .content(req.getContent())
-                .linkUrl(trimToNull(req.getLinkUrl()))
+                .linkUrl(StringUtil.trimToNull(req.getLinkUrl()))
                 .bizType(isBlank(req.getBizType()) ? DEFAULT_BIZ_TYPE : req.getBizType().trim())
-                .idempotencyKey(trimToNull(req.getIdempotencyKey()))
+                .idempotencyKey(StringUtil.trimToNull(req.getIdempotencyKey()))
                 .build();
 
         MessageSendResult result = messageGateway.send(message);
@@ -185,7 +185,4 @@ public class MsgDirectSender {
         return StringUtil.isBlank(s);
     }
 
-    private static String trimToNull(String s) {
-        return StringUtil.trimToNull(s);
-    }
 }

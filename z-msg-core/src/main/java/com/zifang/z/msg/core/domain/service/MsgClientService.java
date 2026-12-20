@@ -53,9 +53,9 @@ public class MsgClientService {
         entity.setStatus(1);
         entity.setExpireTime(expireTime);
         entity.setDailyQuota(dailyQuota == null || dailyQuota <= 0 ? 0 : dailyQuota);
-        entity.setAllowedChannels(trimToNull(allowedChannels));
-        entity.setIpWhitelist(trimToNull(ipWhitelist));
-        entity.setDescription(trimToNull(description));
+        entity.setAllowedChannels(StringUtil.trimToNull(allowedChannels));
+        entity.setIpWhitelist(StringUtil.trimToNull(ipWhitelist));
+        entity.setDescription(StringUtil.trimToNull(description));
         LocalDateTime now = LocalDateTime.now();
         entity.setCreatedTime(now);
         entity.setUpdatedTime(now);
@@ -116,10 +116,10 @@ public class MsgClientService {
             entity.setAppName(appName.trim());
         }
         entity.setDailyQuota(dailyQuota == null || dailyQuota <= 0 ? 0 : dailyQuota);
-        entity.setAllowedChannels(trimToNull(allowedChannels));
-        entity.setIpWhitelist(trimToNull(ipWhitelist));
+        entity.setAllowedChannels(StringUtil.trimToNull(allowedChannels));
+        entity.setIpWhitelist(StringUtil.trimToNull(ipWhitelist));
         entity.setExpireTime(expireTime);
-        entity.setDescription(trimToNull(description));
+        entity.setDescription(StringUtil.trimToNull(description));
         entity.setUpdatedTime(LocalDateTime.now());
         return clientMapper.updateById(entity) > 0;
     }
@@ -229,9 +229,6 @@ public class MsgClientService {
         return com.zifang.util.core.encrypt.ShaUtils.sha256(text);
     }
 
-    private static String trimToNull(String s) {
-        return StringUtil.trimToNull(s);
-    }
 
     /**
      * 创建结果：DO + 只此一次可见的明文 AK。
