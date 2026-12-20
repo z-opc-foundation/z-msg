@@ -427,8 +427,7 @@ public class MsgWebSocketHandler extends TextWebSocketHandler {
     }
 
     private static String connectionId(WebSocketSession raw) {
-        Object v = raw.getAttributes().get(MsgHandshakeInterceptor.ATTR_CONNECTION_ID);
-        return v == null ? null : String.valueOf(v);
+        return StringUtil.toString(raw.getAttributes().get(MsgHandshakeInterceptor.ATTR_CONNECTION_ID));
     }
 
 

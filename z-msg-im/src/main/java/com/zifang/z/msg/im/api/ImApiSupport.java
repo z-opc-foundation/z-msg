@@ -1,5 +1,7 @@
 package com.zifang.z.msg.im.api;
 
+import com.zifang.util.core.lang.StringUtil;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -74,8 +76,7 @@ final class ImApiSupport {
     }
 
     static String string(Map<String, Object> body, String key) {
-        Object v = body.get(key);
-        return v == null ? null : String.valueOf(v);
+        return StringUtil.toString(body.get(key));
     }
 
     static boolean bool(Map<String, Object> body, String key, boolean defaultValue) {
