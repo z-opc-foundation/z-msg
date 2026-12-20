@@ -24,7 +24,7 @@
 | **仓库** | `z-msg` |
 | **Maven 坐标** | `io.github.yuku123:z-msg:${revision}`（聚合 POM） |
 | **当前版本** | `1.2.5`（根 POM `<revision>`，CI-friendly versions + flatten-maven-plugin） |
-| **父项目** | `io.github.yuku123:z-boot-parent:1.2.4`（`<relativePath/>` 留空，parent 在 repo1 不在磁盘；**发布件经 flatten `oss` 模式剥掉 parent，消费者拿到的是自包含 raw pom**） |
+| **父项目** | `io.github.yuku123:z-boot-parent:1.2.6`（`<relativePath/>` 留空，parent 在 repo1 不在磁盘；**发布件经 flatten `oss` 模式剥掉 parent，消费者拿到的是自包含 raw pom**） |
 | **Maven Central** | 已发布：`z-msg`(parent) / `z-msg-api` / `z-msg-core` / `z-msg-web` / `z-msg-ws` / `z-msg-im` / `z-msg-channels` 的 **1.2.0 / 1.2.1 / 1.2.2** 均可从 repo1 拉取；`z-msg-example` 各版均 404（见下「发布状态」） |
 | **默认端口** | 库本身无固定端口；演示宿主 `z-msg-example` 监听 `18099`；WS 端点路径 `/api/msg/ws` |
 | **运行口径** | Java 17 · Spring Boot 3.3.13（口径由 `z-boot-parent:1.2.4` 供给） |
@@ -149,6 +149,13 @@ z-msg/
 `MsgCoreConfiguration`（provider 注册表、限流器、实时发布器、线程池）由 web 的
 `@ComponentScan({"com.zifang.z.msg.core", "com.zifang.z.msg.web"})` 带进来；只想引 core 不引 web
 的宿主，自己 `@Import(MsgCoreConfiguration.class)`。
+
+**ZMsgClient 自动装配**（2026-12-20）：z-msg-web 自带 `ZMsgClientAutoConfiguration`，
+配了非空白 `z.msg.client.api-key`（环境变量 `Z_MSG_CLIENT_APIKEY`）就装配一个 AK 身份的
+`ZMsgClient` bean（`@ConditionalOnMissingBean` 宿主可覆盖）；`z.msg.client.base-url` 留空时
+自指 `http://127.0.0.1:${server.port:8888}`（all-in-one 同进程形态）。api-key 为空/缺省
+⇒ 不出 bean、不启动失败（占位符解析成空串的形态由非空白条件挡住）。z-mcp 的 client 自动暴露
+命中 `com.zifang.z.msg.client.ZMsgClient` ⇒ 直接露出 `msg_*` MCP 工具。
 
 ```yaml
 z-msg:

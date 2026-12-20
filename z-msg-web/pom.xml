@@ -55,6 +55,12 @@
             <groupId>io.github.yuku123</groupId>
             <artifactId>z-msg-core</artifactId>
         </dependency>
+        <!-- 内部 module: z-msg-client —— ZMsgClientAutoConfiguration 按 z.msg.client.api-key 条件装配 AK 身份的 ZMsgClient bean。
+             版本由父 dependencyManagement 锁到 ${project.version}，与 web/core 同源。 -->
+        <dependency>
+            <groupId>io.github.yuku123</groupId>
+            <artifactId>z-msg-client</artifactId>
+        </dependency>
 
         <!-- 内部工具：版本由 fleet 按坐标下发（1.0.13，与迁移前 z-util.version 同值）。
              log4j-slf4j2-impl 的 exclusion 是实现选择，跟着声明点走（理由见 z-msg-core 同名注释）。 -->
