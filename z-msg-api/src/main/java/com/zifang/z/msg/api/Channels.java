@@ -1,6 +1,7 @@
 package com.zifang.z.msg.api;
 
 import java.util.Arrays;
+import com.zifang.util.core.lang.StringUtil;
 import java.util.Collections;
 import java.util.List;
 
@@ -65,7 +66,7 @@ public final class Channels {
      * 归一化：trim + 大写，未知值原样返回（由调用决定是否拒绝）
      */
     public static String normalize(String channel) {
-        return channel == null ? null : channel.trim().toUpperCase();
+        return StringUtil.trimUpperCase(channel);
     }
 
     private Channels() {
