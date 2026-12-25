@@ -110,7 +110,7 @@ z-msg/
 |---|---|
 | `z-msg-client` | 对外 HTTP SDK（裸 SDK，零 Spring）：`ZMsgClient` 接口 + `RemoteZMsgClient` + `ZMsgClientFactory`，AK（`X-Api-Key`）与平台 token 双身份；给不再内嵌 z-msg-web 的进程用 |
 | `z-msg-api` | 纯 SPI 与常量：`MessageGateway` / `Message` / `Channels` / `ChannelSender` / `RealtimePublisher` / `RealtimeMessage` / `RealtimeTopics` / `TopicAuthorizationPolicy`，零实现零 Spring |
-| `z-msg-core` | 默认 provider（mock / SMTP）、`ChannelRouter`、限流、重试、模板、投递日志、批量、站内信读写侧、`RealtimeTicketService` 签发与校验、7 张表的 DDL |
+| `z-msg-core` | 默认 provider（mock / SMTP）、`ChannelRouter`、限流、重试、模板、渠道策略（011 ⑨）、投递日志、批量、站内信读写侧、`RealtimeTicketService` 签发与校验、9 张表的 DDL |
 | `z-msg-channels` | 真实外部渠道 provider：钉钉/企微/飞书/Slack 群机器人、公众号模板消息、阿里云与腾讯云短信、极光推送、录制 mock；全部 JDK `HttpURLConnection`，不引厂商 SDK |
 | `z-msg-web` | REST Controller + `MsgAutoConfiguration`（`spring.factories`）+ 身份接缝 `MsgPrincipalResolver` + 管理面闸门 `AdminEndpointGate` |
 | `z-msg-ws` | WebSocket 实时接入层：短期票握手、帧协议（含 `ready` 自描述与带内换票 `op=auth`）、topic 订阅、三态授权、在线注册表 |
@@ -566,6 +566,7 @@ FanOutResult r = gateway.fanOut("ORDER_SHIPPED", Long.valueOf(userId), receivers
 | POST | `/api/msg/delivery/list` | ❌ 同上 |
 | POST | `/api/msg/client/list` · `/create` · `/update` · `/rotate` · `/toggle` · `/delete` | ❌ **默认关**（管理面闸门）：6 条路径一律真 HTTP 403。`create`/`rotate` 返回的 `plainKey` 是 AK 明文，**只此一次可见**（库里只留 sha-256 摘要与末 8 位前缀） |
 | GET **和** POST | `/api/msg/delivery/stats` | ❌ 同上。GET 由 `MessageController` 声明、POST 由 `MsgDeliveryLogController` 声明；闸门按**路径**判，不会因为"不长在它自己的 controller 里"而漏出去 |
+| POST | `/api/msg/channelPolicy/list` · `/api/msg/channelPolicy`（建）· `/{id}`（PUT/DELETE）· `/cache/refresh`，GET `/api/msg/channelPolicy/strategy/{bizType}`（生效策略视图：DB 行 + 降级链来源标注 policy/yml） | ❌ 同上（011 ⑨ 渠道策略面） |
 
 `/api/msg/send` 是后加的**直发端点**（指定渠道 + 指定收件人 + 运行时全文）。它的准入口径
 2026-11-13 改过一次：从「显式开关、默认关」改成「**要身份**」——
@@ -577,7 +578,7 @@ publish 那套 HTTP 200 + 业务码是历史包袱，它自己保持不变，回
 `MsgPublishGateDisabledTest` / `MsgPublishGateEnabledTest`；send 这边的准入回归钉在
 `MsgSendEndpointDisabledTest`（无身份 401）与 `MsgSendEndpointAkTest`（AK 有效/停用/过期/
 通道白名单/配额五条线）。
-管理面那 12 条路径不是手抄的：`MsgAdminSurfaceCensusTest` 在示例宿主（web + im 全量装配）
+管理面那 17 条路径不是手抄的：`MsgAdminSurfaceCensusTest` 在示例宿主（web + im 全量装配）
 里把活的 handler mapping 逐条过一遍闸门判定，与两份钉死的清单对账——少拦一条或多放一条，测试就红。
 
 ---
@@ -707,7 +708,7 @@ MySQL 与 H2 各一份，同源由 `SchemaParityTest` 真跑执行验证：
 
 | 脚本 | 内容 |
 |---|---|
-| `z-msg/sql/schema-mysql.sql` / `schema-h2.sql`（在 `z-msg-core` 的 jar 里） | 8 张表：`z_msg_message`、`z_msg_template`、`z_msg_template_i18n`、`z_msg_template_version`、`z_msg_delivery_log`、`z_msg_batch_task`、`z_msg_user_preference`、`z_msg_client`（对外调用方的 app + AK 凭据：`key_hash` 存 sha-256 摘要、`key_prefix` 存末 8 位，**库里没有 AK 明文**）。`z_msg_delivery_log` 上有唯一键 `uk_channel_biz_dedup`（跨节点出站幂等的仲裁点）；**存量库要走 `upgrade-delivery-log-idemotency.sql` 手工升级** |
+| `z-msg/sql/schema-mysql.sql` / `schema-h2.sql`（在 `z-msg-core` 的 jar 里） | 9 张表：`z_msg_message`、`z_msg_template`、`z_msg_template_i18n`、`z_msg_template_version`、`z_msg_delivery_log`、`z_msg_batch_task`、`z_msg_user_preference`、`z_msg_client`（对外调用方的 app + AK 凭据：`key_hash` 存 sha-256 摘要、`key_prefix` 存末 8 位，**库里没有 AK 明文**）、`z_msg_channel_policy`（011 ⑨ 渠道策略面：按业务类型管理 fan-out 通道与降级链，DB 策略优先于 yml 缺省）。`z_msg_delivery_log` 上有唯一键 `uk_channel_biz_dedup`（跨节点出站幂等的仲裁点）；**存量库要走 `upgrade-delivery-log-idemotency.sql` 手工升级** |
 | `z-msg/sql/upgrade-delivery-log-idemotency.sql`（在 `z-msg-core` 的 jar 里） | 存量库的增量升级：给 `z_msg_delivery_log` 加 `idempotency_key` 列 + 建 `uk_channel_biz_dedup`。含预检 SQL（存量重复令牌会挡住建索引）与回滚语句 |
 | `z-msg/sql/im-schema-mysql.sql` / `im-schema-h2.sql`（在 `z-msg-im` 的 jar 里） | 4 张表：会话、成员、消息、已读回执；唯一键 `uk_im_conv_pair`、`uk_im_member_conv_user`、`uk_im_msg_conv_seq`、`uk_im_msg_conv_client`、`uk_im_receipt_conv_user` |
 

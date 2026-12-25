@@ -59,7 +59,8 @@ public class SchemaParityTest {
             MsgDeliveryLogDO.class,
             MsgBatchTaskDO.class,
             MsgUserPreferenceDO.class,
-            MsgClientDO.class);
+            MsgClientDO.class,
+            com.zifang.z.msg.core.domain.entity.MsgChannelPolicyDO.class);
 
     private static final Pattern TABLE_START =
             Pattern.compile("^CREATE\\s+TABLE\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?(\\w+)\\s*\\($", Pattern.CASE_INSENSITIVE);

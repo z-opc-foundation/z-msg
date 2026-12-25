@@ -176,3 +176,22 @@ CREATE TABLE IF NOT EXISTS z_msg_client (
     UNIQUE KEY uk_msg_client_hash (key_hash),
     KEY idx_msg_client_app (app_code)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='对外调用方凭据（app + AK）';
+
+-- ============ 渠道策略面（011 ⑨）：按业务类型管理 fan-out 通道与降级链 ============
+-- DB 策略优先于 yml z-msg.channel.<X>.fallback-channels 缺省；策略行走管理面 CRUD。
+CREATE TABLE IF NOT EXISTS z_msg_channel_policy (
+    id                BIGINT       NOT NULL AUTO_INCREMENT,
+    biz_type          VARCHAR(64)  NOT NULL COMMENT '业务类型 = Message.bizType',
+    channel           VARCHAR(32)  NOT NULL COMMENT '介质，取值见 Channels 常量',
+    priority          INT          NOT NULL DEFAULT 100 COMMENT 'fan-out 顺序，小者先',
+    enabled           TINYINT      NOT NULL DEFAULT 1 COMMENT '1=参与 fan-out 0=不参与',
+    fallback_channels VARCHAR(255)          DEFAULT NULL COMMENT '主通道失败后的降级链，逗号分隔；空 = 用 yml 缺省',
+    tenant_code       VARCHAR(64)  NOT NULL DEFAULT '' COMMENT '同样不能留 NULL，见 z_msg_template.tenant_code',
+    domain_code       VARCHAR(64)           DEFAULT NULL,
+    created_time      DATETIME     NOT NULL,
+    updated_time      DATETIME     NOT NULL,
+    created_by        VARCHAR(64)           DEFAULT NULL,
+    updated_by        VARCHAR(64)           DEFAULT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_policy_biz_channel (biz_type, channel, tenant_code)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='渠道策略面：按业务类型管理 fan-out 通道与降级链';

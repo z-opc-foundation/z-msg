@@ -56,11 +56,24 @@ public class MsgAdminSurfaceCensusTest {
             "/api/msg/batch/list",
             "/api/msg/batch/{id}/cancel",
             "/api/msg/delivery/list",
-            "/api/msg/delivery/stats");
+            "/api/msg/delivery/stats",
+            "/api/msg/client/list",
+            "/api/msg/client/create",
+            "/api/msg/client/update",
+            "/api/msg/client/rotate",
+            "/api/msg/client/toggle",
+            "/api/msg/client/delete",
+            "/api/msg/channelPolicy",
+            "/api/msg/channelPolicy/{id}",
+            "/api/msg/channelPolicy/list",
+            "/api/msg/channelPolicy/cache/refresh",
+            "/api/msg/channelPolicy/strategy/{bizType}");
 
     /** 其余全部：身份来自 MsgPrincipalResolver 的用户面，以及通道自省。 */
     private static final Set<String> OPEN = sorted(
             "/api/msg/publish",
+            "/api/msg/open/send",
+            "/api/msg/open/client/me",
             "/api/msg/send",
             "/api/msg/channel/list",
             "/api/msg/channel/detail",

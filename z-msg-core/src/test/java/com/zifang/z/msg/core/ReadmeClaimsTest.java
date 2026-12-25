@@ -81,6 +81,7 @@ public class ReadmeClaimsTest {
     private static final String TEMPLATE_CONTROLLER = "z-msg-web/src/main/java/com/zifang/z/msg/web/api/MsgTemplateController.java";
     private static final String BATCH_CONTROLLER = "z-msg-web/src/main/java/com/zifang/z/msg/web/api/MsgBatchController.java";
     private static final String DELIVERY_CONTROLLER = "z-msg-web/src/main/java/com/zifang/z/msg/web/api/MsgDeliveryLogController.java";
+    private static final String POLICY_CONTROLLER = "z-msg-web/src/main/java/com/zifang/z/msg/web/api/MsgChannelPolicyController.java";
     private static final String CORE_SQL = "z-msg-core/src/main/resources/z-msg/sql/schema-mysql.sql";
     private static final String IM_SQL = "z-msg-im/src/main/resources/z-msg/sql/im-schema-mysql.sql";
     private static final String EXAMPLE_YML = "z-msg-example/src/main/resources/application.yml";
@@ -479,7 +480,8 @@ public class ReadmeClaimsTest {
         // 必须用**绝对**路径：相对路径下 template / batch / delivery 三个 Controller 的
         // `/list` 会互相撞车，去重后凭空少一条（尺子先失灵、后冤枉健康页）。
         Set<String> adminPaths = new TreeSet<>();
-        for (String c : new String[]{TEMPLATE_CONTROLLER, BATCH_CONTROLLER, DELIVERY_CONTROLLER}) {
+        for (String c : new String[]{TEMPLATE_CONTROLLER, BATCH_CONTROLLER, DELIVERY_CONTROLLER,
+                POLICY_CONTROLLER}) {
             for (String e : absoluteEndpoints(root.resolve(c))) {
                 adminPaths.add(e.substring(e.indexOf(' ') + 1));
             }

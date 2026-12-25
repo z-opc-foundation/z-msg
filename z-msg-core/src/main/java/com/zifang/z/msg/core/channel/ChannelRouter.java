@@ -8,8 +8,10 @@ import com.zifang.z.msg.api.FanOutResult.Outcome;
 import com.zifang.z.msg.api.Message;
 import com.zifang.z.msg.api.MessageSendResult;
 import com.zifang.z.msg.core.config.MessageProperties;
+import com.zifang.z.msg.core.domain.entity.MsgChannelPolicyDO;
 import com.zifang.z.msg.core.domain.entity.MsgDeliveryLogDO;
 import com.zifang.z.msg.core.domain.mapper.MsgDeliveryLogMapper;
+import com.zifang.z.msg.core.domain.service.MsgChannelPolicyService;
 import com.zifang.z.msg.core.domain.service.MsgUserPreferenceService;
 import com.zifang.z.msg.core.ratelimit.ChannelRateLimiter;
 import com.zifang.z.msg.core.sender.SenderRegistry;
@@ -67,6 +69,11 @@ public class ChannelRouter {
      */
     @Resource
     private ChannelRateLimiter rateLimiter;
+    /**
+     * 渠道策略面（011 ⑨）：DB 策略优先于 yml 降级链；单测裸 new 路由器时可能为 null，读前判空
+     */
+    @Resource
+    private MsgChannelPolicyService policyService;
 
     /**
      * 出站幂等的<b>本机快路径</b>：key -> 过期时间戳。
@@ -197,6 +204,36 @@ public class ChannelRouter {
             String r = receiverResolver.apply(c);
             if (r != null && !r.isEmpty()) {
                 receivers.put(c, r);
+            }
+        }
+        return fanOut(base, receivers);
+    }
+
+    /**
+     * 按渠道策略面 fan-out（011 ⑨）：通道集合与顺序来自 DB 策略（enabled=1，priority 升序）。
+     *
+     * @return 该 bizType 没配任何策略行时返回 {@code null}，调用方可自行落回
+     *         {@link #fanOutChannels}（yml 通道集合）；配了但 receiver 全缺省时返回空结果
+     */
+    public FanOutResult fanOutByPolicy(Message base,
+                                       java.util.function.Function<String, String> receiverResolver) {
+        if (policyService == null) {
+            return null;
+        }
+        List<MsgChannelPolicyDO> policies = policyService.channelsOf(base.getBizType());
+        if (policies.isEmpty()) {
+            return null;
+        }
+        Map<String, String> receivers = new java.util.LinkedHashMap<>();
+        for (MsgChannelPolicyDO policy : policies) {
+            String channel = Channels.normalize(policy.getChannel());
+            String receiver = receiverResolver.apply(channel);
+            if (Channels.IN_APP.equals(channel) && (receiver == null || receiver.isEmpty())
+                    && base.getUserId() != null) {
+                receiver = String.valueOf(base.getUserId());
+            }
+            if (receiver != null && !receiver.isEmpty()) {
+                receivers.put(channel, receiver);
             }
         }
         return fanOut(base, receivers);
@@ -374,12 +411,19 @@ public class ChannelRouter {
     }
 
     /**
-     * 主通道失败后按 {@code z-msg.channel.<X>.fallback-channels} 顺序降级
+     * 主通道失败后按<b>渠道策略面</b>（011 ⑨，DB 里的 {@code z_msg_channel_policy}）的降级链降级；
+     * 该 (bizType, channel) 没配策略或链为空时，落回 yml {@code z-msg.channel.<X>.fallback-channels}。
      *
      * @param idemKey 去重令牌：降级成功时**由降级这一行**持有它（真正送达的是它）
      */
     private Outcome tryFallback(Message failed, Outcome original, long fanOutStart, String idemKey) {
-        List<String> chain = properties.channelCfg(failed.getChannel()).getFallbackChannels();
+        List<String> chain = null;
+        if (policyService != null) {
+            chain = policyService.fallbackChain(failed.getBizType(), failed.getChannel());
+        }
+        if (chain == null || chain.isEmpty()) {
+            chain = properties.channelCfg(failed.getChannel()).getFallbackChannels();
+        }
         if (chain == null || chain.isEmpty()) {
             return null;
         }
